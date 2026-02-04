@@ -6,16 +6,29 @@
 #include <cmath>     // isnan, isinf
 #include <iomanip>   // fixed, setprecision
 
+namespace {
+enum LiteralType {
+    TYPE_CHAR,
+    TYPE_INT,
+    TYPE_FLOAT,
+    TYPE_DOUBLE,
+    TYPE_PSEUDO_FLOAT,
+    TYPE_PSEUDO_DOUBLE,
+    TYPE_INVALID
+};
+}
+
 ScalarConverter::ScalarConverter() {}
 ScalarConverter::ScalarConverter(const ScalarConverter &) {}
 ScalarConverter &ScalarConverter::operator=(const ScalarConverter &) { return *this; }
 ScalarConverter::~ScalarConverter() {}
 
-bool ScalarConverter::isCharLiteral(const std::string &s) {
+namespace {
+bool isCharLiteral(const std::string &s) {
     return (s.size() == 1 && !std::isdigit(static_cast<unsigned char>(s[0])));
 }
 
-bool ScalarConverter::isIntLiteral(const std::string &s) {
+bool isIntLiteral(const std::string &s) {
     if (s.empty())
         return false;
 
@@ -34,7 +47,7 @@ bool ScalarConverter::isIntLiteral(const std::string &s) {
     return true;
 }
 
-bool ScalarConverter::isFloatLiteral(const std::string &s) {
+bool isFloatLiteral(const std::string &s) {
     if (s.empty())
         return false;
 
@@ -69,7 +82,7 @@ bool ScalarConverter::isFloatLiteral(const std::string &s) {
     return true;
 }
 
-bool ScalarConverter::isDoubleLiteral(const std::string &s) {
+bool isDoubleLiteral(const std::string &s) {
     if (s.empty())
         return false;
 
@@ -98,16 +111,16 @@ bool ScalarConverter::isDoubleLiteral(const std::string &s) {
     return (i == s.size());
 }
 
-bool ScalarConverter::isPseudoFloat(const std::string &s) {
+bool isPseudoFloat(const std::string &s) {
     return (s == "nanf" || s == "+inff" || s == "-inff");
 }
 
-bool ScalarConverter::isPseudoDouble(const std::string &s) {
+bool isPseudoDouble(const std::string &s) {
     return (s == "nan" || s == "+inf" || s == "-inf");
 }
 
 
-LiteralType ScalarConverter::detectType(const std::string &s) {
+LiteralType detectType(const std::string &s) {
     if (isCharLiteral(s))
         return TYPE_CHAR;
     if (isPseudoFloat(s))
@@ -121,6 +134,7 @@ LiteralType ScalarConverter::detectType(const std::string &s) {
     if (isDoubleLiteral(s))
         return TYPE_DOUBLE;
     return TYPE_INVALID;
+}
 }
 
 void ScalarConverter::convert(std::string const &literal) {
@@ -200,4 +214,3 @@ void ScalarConverter::convert(std::string const &literal) {
     else
         std::cout << d << "\n";
 }
-
